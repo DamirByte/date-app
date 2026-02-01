@@ -1,0 +1,76 @@
+<div class="calendar-container">
+  <div class="calendar-header">
+    <button mat-button (click)="previousMonth()">← Previous</button>
+    <h2>{{ monthNames[currentMonth] }} {{ currentYear }}</h2>
+    <button mat-button (click)="nextMonth()">Next →</button>
+  </div>
+
+  <div class="calendar-grid">
+    <div class="weekday-header">
+      <div>Sun</div>
+      <div>Mon</div>
+      <div>Tue</div>
+      <div>Wed</div>
+      <div>Thu</div>
+      <div>Fri</div>
+      <div>Sat</div>
+    </div>
+
+    <div class="days-grid">
+      <div *ngFor="let dayData of daysInMonth; let i = index" class="day-cell" [class.empty]="dayData === null">
+        <div *ngIf="dayData !== null" class="day-number">{{ dayData.day }}</div>
+        
+        <div *ngIf="dayData !== null" 
+             cdkDropList 
+             (cdkDropListDropped)="drop($event)"
+             class="appointments-list">
+          <div *ngFor="let appointment of dayData.appointments; let idx = index" 
+               cdkDrag
+               class="appointment-item">
+            <div class="appointment-content">
+              <strong>{{ appointment.title }}</strong>
+              <span class="time">{{ appointment.time }}</span>
+              <button mat-button color="warn" (click)="deleteAppointment(appointment)">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Add New Appointment</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="appointmentForm" (ngSubmit)="onSubmit()">
+          <mat-form-field appearance="outline">
+            <mat-label>Title</mat-label>
+            <input matInput formControlName="title" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Date</mat-label>
+            <input matInput type="date" formControlName="date" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Time</mat-label>
+            <input matInput type="time" formControlName="time" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3"></textarea>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" type="submit" [disabled]="!appointmentForm.valid">
+            Add Appointment
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
